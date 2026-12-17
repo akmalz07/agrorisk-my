@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroRisk MY — Malaysia Food Security, SSR &amp; Supply Shock Analytics</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="agri-glow agri-glow-1"></div>
+  <div class="agri-glow agri-glow-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="agri-logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="34" height="34">
+          <path d="M18 30V10" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M18 22C11 22 7 16 8 10c6 0 10 5 10 12Z" fill="rgba(52,211,153,0.35)" stroke="#34d399" stroke-width="1.8"/>
+          <path d="M18 16C25 16 29 10 28 5c-6 0-10 4-10 11Z" fill="rgba(245,158,11,0.35)" stroke="#f59e0b" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h1>AgroRisk MY 🇲🇾</h1>
+        <p class="brand-sub">Malaysia Food Security, Self-Sufficiency (SSR) &amp; Supply Shock Analytics</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Food security modules">
+      <button class="nav-tab active" data-tab="ssr" role="tab" aria-selected="true">
+        <span class="tab-dot emerald"></span>National SSR &amp; Import Bill
+      </button>
+      <button class="nav-tab" data-tab="shock" role="tab" aria-selected="false">
+        <span class="tab-dot gold"></span>El Niño / Flood Shock &amp; VaR
+      </button>
+      <button class="nav-tab" data-tab="sql" role="tab" aria-selected="false">
+        <span class="tab-dot cyan"></span>SQL Workbench &amp; Policy Brief
+      </button>
+    </nav>
+
+    <div class="status-pill">
+      <span class="pulse"></span>
+      <span>RM 80.7B Import Exposure · 12 Core Items</span>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <!-- ==================== TAB 1: NATIONAL SSR & IMPORT BILL ==================== -->
+    <section id="tab-ssr" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Malaysia Self-Sufficiency Ratio (SSR) &amp; Food Import Bill Dashboard</h2>
+          <p>Audit Malaysia's structural food import exposure across <strong>12 core agricultural commodities (2021–2026)</strong> — from rice (beras) and poultry feed corn to beef, chili, and red onions.</p>
+        </div>
+        <div class="toolbar-inline">
+          <label class="control-chip">
+            <span>Year</span>
+            <select id="ssr-year">
+              <option value="2021">2021</option>
+              <option value="2022">2022</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </label>
+          <label class="control-chip">
+            <span>Category</span>
+            <select id="ssr-cat">
+              <option value="ALL" selected>All Categories (12)</option>
+              <option value="Staples">Staples (Rice, Flour, Oil)</option>
+              <option value="Protein">Protein (Chicken, Eggs, Beef, Fish)</option>
+              <option value="Vegetables">Vegetables (Chili, Onion, Greens)</option>
+              <option value="Dairy">Dairy (Fresh Milk)</option>
+              <option value="Feed & Inputs">Feed &amp; Inputs (Feed Corn)</option>
+            </select>
+          </label>
+          <button id="btn-export-food-csv" class="btn btn-primary">Download CSV</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid-5">
+        <div class="card kpi-card warn-card">
+          <span class="kpi-label">Est. National Food Imports</span>
+          <span class="kpi-value mono rose-txt" id="kpi-nat-bill">RM 80.7B</span>
+          <span class="small muted" id="kpi-core-bill">Core 12: RM 32.9B</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Rice (Beras) SSR</span>
+          <span class="kpi-value mono gold-txt" id="kpi-rice-ssr">58.6%</span>
+          <span class="small muted">Target: 75% (NFP 2.0)</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Critical Deficit Items</span>
+          <span class="kpi-value mono rose-txt" id="kpi-crit-count">4 / 12</span>
+          <span class="small muted">SSR below 20%</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Family-of-4 Monthly Basket</span>
+          <span class="kpi-value mono cyan-txt" id="kpi-basket-base">RM 602</span>
+          <span class="small muted">11 core kitchen staples</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Biggest Single Import</span>
+          <span class="kpi-value mono amber-txt" id="kpi-top-imp">Feed Corn</span>
+          <span class="small muted" id="kpi-top-imp-val">RM 8.18B (1.1% SSR)</span>
+        </div>
+      </div>
+
+      <div class="grid-2-col">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Self-Sufficiency Ratio (SSR %) by Commodity</h3>
+              <span class="muted small">Green ≥90% Secure · Gold 50–89% Deficit · Red &lt;20% Critical Import Reliance (capped at 120% display)</span>
+            </div>
+          </div>
+          <canvas id="ssr-bar-canvas" width="580" height="370" class="full-canvas"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Annual Import Bill Breakdown (RM Million)</h3>
+              <span class="muted small">Notice how Animal Feed Corn (RM 8.18B) dwarfs retail meat imports — hidden poultry risk!</span>
+            </div>
+          </div>
+          <canvas id="import-bar-canvas" width="560" height="370" class="full-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Detailed Commodity Supply &amp; Vulnerability Ledger</h3>
+          <span class="muted small">Sorted by Self-Sufficiency Ratio (most vulnerable first)</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table mono">
+            <thead>
+              <tr>
+                <th>Commodity</th>
+                <th>Category</th>
+                <th>Production (kt)</th>
+                <th>Imports (kt)</th>
+                <th>SSR %</th>
+                <th>Import Bill</th>
+                <th>Retail Price</th>
+                <th>Top Supplier</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ssr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: EL NINO / FLOOD SHOCK & MONTE CARLO ==================== -->
+    <section id="tab-shock" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>El Niño, Monsoon Flood &amp; Import Shock Stress-Test Simulator</h2>
+          <p>Stress-test Malaysia's food import bill and household kitchen basket under <strong>El Niño droughts</strong>, <strong>Kedah/Kelantan monsoon floods</strong>, <strong>Ringgit depreciation</strong>, global grain spikes, and <strong>export bans</strong>.</p>
+        </div>
+        <div class="toolbar-inline">
+          <select id="shock-preset" class="control-select" aria-label="Shock scenario preset">
+            <option value="normal">Baseline 2026 (Normal Weather · MYR 4.42)</option>
+            <option value="elnino">Strong El Niño Drought (Heat Stress + Rice Yield Drop)</option>
+            <option value="monsoon">East Coast &amp; Kedah Monsoon Floods (Padi + Sayur Shock)</option>
+            <option value="compound" selected>Compound Crisis (El Niño + Flood + MYR 4.78 + Export Ban)</option>
+          </select>
+          <button id="btn-rerun-mc" class="btn btn-primary">Re-Run 1,000 Monte Carlo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sliders-grid-5">
+          <label class="slider-field">
+            <div class="slider-label"><span>El Niño Drought</span><strong class="mono gold-txt" id="sh-el-val">75%</strong></div>
+            <input id="sh-el" type="range" min="0" max="100" step="5" value="75" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-label"><span>Monsoon Floods</span><strong class="mono cyan-txt" id="sh-fl-val">60%</strong></div>
+            <input id="sh-fl" type="range" min="0" max="100" step="5" value="60" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-label"><span>USD / MYR Rate</span><strong class="mono rose-txt" id="sh-fx-val">RM 4.78</strong></div>
+            <input id="sh-fx" type="range" min="4.10" max="5.20" step="0.02" value="4.78" />
+          </label>
+          <label class="slider-field">
+            <div class="slider-label"><span>Feed Corn Spike</span><strong class="mono amber-txt" id="sh-fd-val">+25%</strong></div>
+            <input id="sh-fd" type="range" min="0" max="60" step="5" value="25" />
+          </label>
+          <label class="toggle-box">
+            <input id="sh-ban" type="checkbox" checked />
+            <div>
+              <strong>India / Global Export Ban</strong>
+              <div class="small muted">+24% shock on Rice &amp; Onions</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-grid-5">
+        <div class="card kpi-card warn-card">
+          <span class="kpi-label">Shocked Import Bill</span>
+          <span class="kpi-value mono rose-txt" id="sh-kpi-bill">RM 100.5B</span>
+          <span class="small muted" id="sh-kpi-bill-add">+RM 19.8B extra</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Monthly Kitchen Basket</span>
+          <span class="kpi-value mono gold-txt" id="sh-kpi-basket">RM 752</span>
+          <span class="small muted" id="sh-kpi-basket-pct">+24.9% vs baseline</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Annual Extra Cost / Family</span>
+          <span class="kpi-value mono rose-txt" id="sh-kpi-annual">+RM 1,798</span>
+          <span class="small muted">Impact on B40/M40 wallet</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Monte Carlo Expected</span>
+          <span class="kpi-value mono cyan-txt" id="sh-kpi-mc-mean">RM 735</span>
+          <span class="small muted">1,000 stochastic draws</span>
+        </div>
+        <div class="card kpi-card warn-card">
+          <span class="kpi-label">95% Tail Risk (VaR)</span>
+          <span class="kpi-value mono rose-txt" id="sh-kpi-mc-var">RM 792</span>
+          <span class="small muted">Worst 5% grocery stress</span>
+        </div>
+      </div>
+
+      <div class="grid-2-col">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Retail Price Impact by Commodity (% Increase)</h3>
+              <span class="muted small">Compare baseline 2026 retail price vs. shocked scenario price (RM/kg or tray)</span>
+            </div>
+          </div>
+          <canvas id="shock-price-canvas" width="580" height="350" class="full-canvas"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>1,000-Run Monte Carlo Grocery Cost Distribution (VaR)</h3>
+              <span class="muted small">Probabilistic monthly kitchen spend (RM) under correlated weather &amp; FX volatility</span>
+            </div>
+            <span class="badge rose mono" id="mc-var-badge">95% VaR: RM 0</span>
+          </div>
+          <canvas id="shock-mc-canvas" width="560" height="350" class="full-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SQL WORKBENCH & POLICY BRIEF ==================== -->
+    <section id="tab-sql" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>SQL Food Security Workbench &amp; National Policy Brief</h2>
+          <p>Run structured SQL analytics against the 72-row <code>malaysia_food_security</code> table (CTEs, Window <code>LAG()</code> &amp; <code>RANK()</code>, import dependency) and inspect actionable Malaysian food-policy recommendations.</p>
+        </div>
+        <div class="toolbar-inline">
+          <button id="btn-run-agro-sql" class="btn btn-primary">▶ Run SQL Query</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Pre-Built Data Analyst SQL Queries (Verified in SQLite3)</h3>
+          <span class="mono small muted">Table: malaysia_food_security</span>
+        </div>
+        <div class="sql-presets" id="agro-sql-presets">
+          <button class="sql-pill active" data-q="q1">Q1: SSR Vulnerability Ranking (2026)</button>
+          <button class="sql-pill" data-q="q2">Q2: Import Bill by Category (GROUP BY)</button>
+          <button class="sql-pill" data-q="q3">Q3: 5-Year Retail Inflation Surge (CTE)</button>
+          <button class="sql-pill" data-q="q4">Q4: Malaysia Rice YoY Import Bill (LAG)</button>
+          <button class="sql-pill" data-q="q5">Q5: Climate &amp; FX Exposure Index</button>
+          <button class="sql-pill" data-q="q6">Q6: Top Import Driver per Category (RANK)</button>
+        </div>
+        <textarea id="agro-sql-editor" class="sql-editor mono" rows="6" spellcheck="false"></textarea>
+        <div class="sql-meta mono small muted" id="agro-sql-meta">Returned 12 rows</div>
+        <div class="table-scroll" style="margin-top:10px">
+          <table class="data-table mono" id="agro-sql-table"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>National Agrofood Policy 2.0 — Data-Backed Recommendations</h3>
+          <span class="badge emerald">Executive STAR Insights</span>
+        </div>
+        <div class="insights-grid">
+          <div class="insight-item">
+            <h4>1. Fix the Hidden Feed-Corn Vulnerability (RM 8.18B)</h4>
+            <p>Malaysia's <strong>95.1% Chicken SSR</strong> and <strong>111% Egg SSR</strong> mask a critical single point of failure: <strong>98.9% of animal feed corn is imported</strong> from Argentina &amp; Brazil. Substituting even 25% with domestic grain corn or palm kernel cake (PKC) cuts FX pass-through sharply.</p>
+          </div>
+          <div class="insight-item">
+            <h4>2. Climate-Proof Kedah (MADA) &amp; Kelantan Padi</h4>
+            <p>Rice SSR sits at <strong>58.6%</strong> while 5-year rice import costs surged <strong>+63%</strong>. Upgrading Muda (Kedah) &amp; Kemubu (Kelantan) drainage/irrigation for 5-seasons-in-2-years directly buffers El Niño droughts and Northeast Monsoon floods.</p>
+          </div>
+          <div class="insight-item">
+            <h4>3. High-Value Indoor Farming for Chili &amp; Onions</h4>
+            <p>Red Onions (<strong>2.5% SSR</strong>) and Red Chili (<strong>32.1% SSR</strong>) exhibit the sharpest price spikes during monsoon &amp; Indian export curbs. Scaling rain-sheltered IoT fertigation hubs delivers the fastest ROI per hectare.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span>AgroRisk MY &middot; End-to-End Malaysia Food Security Analytics (Python, SQLite/SQL, El Niño/Flood Stress-Test &amp; Monte Carlo VaR).</span>
+    <span class="mono">Run tests: python -m unittest discover -s tests -v</span>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
